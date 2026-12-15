@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rig garage</title>
-<meta name="claude:search" content="A playful tool that turns a PC build into a real car. Type a processor and graphics card, pick RAM and drive type, and get a photo of the matching car, from a three-wheeler to a hypercar, with a spec sheet that translates parts into horsepower, gearbox and boot space. Like a PC benchmark score rendered as a car magazine road test.">
+<meta name="claude:search" content="A playful tool that turns a PC build into a real car. Pick a processor and graphics card from dropdowns grouped by socket and series, choose RAM and drive type, press Find my car and get a photo of the matching car, from a three-wheeler to a hypercar, with a spec sheet that translates parts into horsepower, gearbox and boot space. Like a PC benchmark score rendered as a car magazine road test.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
@@ -33,12 +33,33 @@ h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 
 form{display:grid;gap:18px}
-label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
-.hint{font-size:13px;color:#a9a9a9;margin-top:5px;min-height:20px}
-.hint.bad{color:#ffb4ad}
-input[type=text]{width:100%;height:48px;font:16px Archivo,sans-serif;color:#fff;background:var(--tar2);border:1px solid var(--tarline);border-radius:6px;padding:0 14px}
-input[type=text]::placeholder{color:#8a8d91}
-input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+button:focus-visible,input:focus-visible,.seg input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+
+/* dropdown */
+.pick{position:relative}
+.pbtn{width:100%;min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:12px;text-align:left;background:var(--tar2);border:1px solid var(--tarline);border-radius:6px;color:#fff;padding:9px 14px;font:16px Archivo,sans-serif;cursor:pointer}
+.pbtn:hover{border-color:#5a5e63}
+.pbtn[aria-expanded=true]{border-color:#f2f2f2}
+.pv{display:block;font-weight:700;line-height:1.25}
+.pg{display:block;font-size:13px;color:#a9a9a9;line-height:1.3;margin-top:2px}
+.chev{width:10px;height:10px;border-right:2px solid #cfcfcf;border-bottom:2px solid #cfcfcf;transform:translateY(-3px) rotate(45deg);justify-self:center;transition:transform .15s}
+.pbtn[aria-expanded=true] .chev{transform:translateY(2px) rotate(-135deg)}
+.pop{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#232527;border:1px solid var(--tarline);border-radius:8px;box-shadow:0 20px 44px rgba(0,0,0,.55);overflow:hidden}
+.pop input{width:100%;height:50px;border:0;border-bottom:1px solid var(--tarline);background:#1a1c1e;color:#fff;padding:0 14px;font:16px Archivo,sans-serif;outline:none}
+.pop input::placeholder{color:#8a8d91}
+.pop ul{list-style:none;margin:0;padding:0 0 6px;max-height:min(430px,56vh);overflow-y:auto;overscroll-behavior:contain;position:relative}
+.gh{position:sticky;top:0;z-index:1;background:#2f3235;padding:8px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-block:1px solid #3a3d41}
+.gh b{font-stretch:118%;font-size:15px;color:#fff;white-space:nowrap}
+.gh small{font-size:13px;color:#b0b0b0;text-align:right}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) 76px;align-items:center;gap:14px;padding:9px 14px;min-height:42px;cursor:pointer;color:#e4e4e4;font-size:15px;line-height:1.25}
+.opt.act{background:#3a3d41;color:#fff}
+.opt[aria-selected=true]{color:#fff;font-weight:700;box-shadow:inset 4px 0 0 var(--red)}
+.opt i{height:6px;border-radius:3px;background:#3f4246;position:relative;overflow:hidden}
+.opt i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:#d4d4d4;border-radius:3px}
+.opt[aria-selected=true] i::after{background:var(--red)}
+.none{padding:16px 14px;color:#a9a9a9}
+
 .seg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;border:0;margin:0;padding:0}
 .seg.wide{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
 .seg legend{padding:0;font-weight:600;font-size:15px;margin-bottom:6px}
@@ -46,9 +67,11 @@ input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:2
 .seg input{position:absolute;opacity:0;inset:0;margin:0}
 .seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border:1px solid var(--tarline);border-radius:6px;background:var(--tar2);cursor:pointer;text-align:center;line-height:1.15;font-size:15px}
 .seg input:checked+span{background:#f2f2f2;color:#111;border-color:#f2f2f2;font-weight:700}
-.go{height:52px;border:0;border-radius:6px;background:var(--red);color:#fff;font:700 17px Archivo,sans-serif;font-stretch:115%;cursor:pointer}
+.go{height:54px;border:0;border-radius:6px;background:var(--red);color:#fff;font:700 17px Archivo,sans-serif;font-stretch:115%;cursor:pointer}
 .go:hover{background:#c40500}
-.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.go.due{box-shadow:0 0 0 3px #1c1e20,0 0 0 5px var(--red)}
+.dirty{margin:-8px 0 0;font-size:14px;color:#ffb4ad}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px}
 .chips b{font-weight:600;font-size:14px;color:#b9b9b9;margin-right:2px}
 .chips button{min-height:36px;padding:0 12px;border:1px solid var(--tarline);background:transparent;color:#e6e6e6;border-radius:18px;font:14px Archivo,sans-serif;cursor:pointer}
 .chips button:hover{border-color:#bbb}
@@ -74,7 +97,7 @@ input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:2
 
 /* spec sheet */
 .sheet{display:grid;gap:0;border-top:2px solid var(--ink)}
-.row{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) minmax(0,8.5em);gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) minmax(0,8.5em);gap:8px 20px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
 .row h3{margin:0;font-size:17px;font-stretch:115%}
 .row .part{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .bar{height:14px;background:var(--track);border-radius:7px;overflow:hidden}
@@ -106,7 +129,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 footer h2{font-size:17px;font-stretch:115%;margin-bottom:8px;color:var(--ink)}
 footer ul{columns:2 320px;padding-left:18px;margin:0}
 footer li{margin-bottom:4px;break-inside:avoid}
-@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media(prefers-reduced-motion:reduce){.bar i,.chev{transition:none}}
 </style>
 </head>
 <body>
@@ -115,32 +138,35 @@ footer li{margin-bottom:4px;break-inside:avoid}
  <div class="wrap">
   <div class="top">
    <h1>Rig garage</h1>
-   <p>Type in your PC parts and see which real car your build would be parked next to.</p>
+   <p>Pick your PC parts, hit Find my car, and see which real car your build would be parked next to.</p>
   </div>
   <div class="grid">
    <div>
     <div class="chips" id="presets"><b>Try</b></div>
     <form id="f" autocomplete="off">
      <div>
-      <label for="cpu">Processor (CPU)</label>
-      <input type="text" id="cpu" list="cpuList" placeholder="e.g. Ryzen 5 5600X or i7-12700K">
-      <div class="hint" id="cpuHint"></div>
+      <span class="lab" id="cpuLab">Processor (CPU)</span>
+      <div class="pick" id="cpuPick">
+       <button type="button" class="pbtn" id="cpuBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cpuLab cpuBtn"><span><span class="pv"></span><span class="pg"></span></span><span class="chev"></span></button>
+       <div class="pop" hidden><input type="text" id="cpuQ" placeholder="Search, e.g. 5600X or 14700K" aria-label="Search processors" role="combobox" aria-expanded="true" aria-controls="cpuList"><ul role="listbox" id="cpuList" aria-label="Processors"></ul></div>
+      </div>
      </div>
      <div>
-      <label for="gpu">Graphics card (GPU)</label>
-      <input type="text" id="gpu" list="gpuList" placeholder="e.g. RTX 4070 Super or RX 6700 XT">
-      <div class="hint" id="gpuHint"></div>
+      <span class="lab" id="gpuLab">Graphics card (GPU)</span>
+      <div class="pick" id="gpuPick">
+       <button type="button" class="pbtn" id="gpuBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="gpuLab gpuBtn"><span><span class="pv"></span><span class="pg"></span></span><span class="chev"></span></button>
+       <div class="pop" hidden><input type="text" id="gpuQ" placeholder="Search, e.g. 4070 or 6700 XT" aria-label="Search graphics cards" role="combobox" aria-expanded="true" aria-controls="gpuList"><ul role="listbox" id="gpuList" aria-label="Graphics cards"></ul></div>
+      </div>
      </div>
      <fieldset class="seg" id="ram"><legend>Memory (RAM), in GB</legend></fieldset>
      <fieldset class="seg wide" id="disk"><legend>Main drive</legend></fieldset>
-     <button class="go" type="submit">Find my car</button>
+     <button class="go" type="submit" id="go">Find my car</button>
+     <p class="dirty" id="dirty" hidden>Parts changed. Hit Find my car to see your new car.</p>
     </form>
-    <datalist id="cpuList"></datalist>
-    <datalist id="gpuList"></datalist>
    </div>
    <div id="out">
     <figure class="shot">
-     <img id="pic" src="cars/p911.jpg" alt="">
+     <img id="pic" src="cars/gtr.jpg" alt="">
      <div class="num"><div><b id="score">–</b><small>of 100</small></div></div>
      <figcaption class="cap">
       <p class="kind" id="kind"></p>
@@ -151,7 +177,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
     <p class="credit" id="credit"></p>
     <p class="special" id="special"></p>
     <div class="tools"><button type="button" id="copy">Copy result</button></div>
-    <p class="sample" id="sample">Showing an example build. Swap in your own parts.</p>
+    <p class="sample" id="sample">Example result for the Sweet spot build. Pick your own parts and hit Find my car.</p>
    </div>
   </div>
  </div>
@@ -189,6 +215,7 @@ footer li{margin-bottom:4px;break-inside:avoid}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
 
 /* ---------- cars ---------- */
 const CARS=[
@@ -229,95 +256,135 @@ const ALL=[...CARS,...Object.values(SPECIAL)];
 const byKey=k=>ALL.find(c=>c.k===k);
 const src=k=>'https://commons.wikimedia.org/wiki/File:'+CREDITS[k][2];
 
-/* ---------- GPUs: rough relative performance, RTX 4090 = 100 ---------- */
-const GPUS=[
- ['GeForce RTX 5090',130],['GeForce RTX 4090',100],['GeForce RTX 5080',82],['GeForce RTX 4080 Super',77],['GeForce RTX 4080',75],
- ['Radeon RX 7900 XTX',77],['GeForce RTX 5070 Ti',70],['Radeon RX 9070 XT',70],['GeForce RTX 4070 Ti Super',66],['Radeon RX 7900 XT',66],
- ['GeForce RTX 3090 Ti',62],['Radeon RX 9070',62],['GeForce RTX 4070 Ti',60],['GeForce RTX 5070',58],['GeForce RTX 3090',57],
- ['GeForce RTX 4070 Super',55],['Radeon RX 7900 GRE',55],['GeForce RTX 3080 Ti',54],['Radeon RX 6950 XT',52],['GeForce RTX 3080',50],
- ['Radeon RX 7800 XT',50],['Radeon RX 6900 XT',49],['GeForce RTX 4070',48],['Radeon RX 6800 XT',46],['GeForce RTX 5060 Ti',42],
- ['Radeon RX 9060 XT',42],['Radeon RX 7700 XT',42],['GeForce RTX 3070 Ti',40],['Radeon RX 6800',40],['GeForce RTX 3070',38],
- ['GeForce RTX 2080 Ti',37],['GeForce RTX 4060 Ti',36],['GeForce RTX 5060',35],['Radeon RX 6750 XT',34],['GeForce RTX 3060 Ti',32],
- ['Radeon RX 6700 XT',32],['Intel Arc B580',31],['GeForce RTX 2080 Super',30],['GeForce RTX 4060',29],['Intel Arc B570',27],
- ['GeForce RTX 2080',28],['Radeon RX 7600',26],['Radeon RX 6650 XT',26],['Intel Arc A770',26],['GeForce RTX 2070 Super',25],
- ['Radeon RX 6600 XT',24],['GeForce RTX 3060',24],['Intel Arc A750',24],['GeForce GTX 1080 Ti',23],['GeForce RTX 2070',22],
- ['Radeon RX 5700 XT',21],['Radeon RX 6600',21],['GeForce RTX 2060 Super',20],['Radeon RX 5700',19],['GeForce RTX 2060',18],
- ['GeForce GTX 1080',18],['Radeon RX 5600 XT',17],['GeForce GTX 1660 Super',15],['GeForce GTX 1660 Ti',15],['GeForce GTX 1070 Ti',16],
- ['GeForce GTX 1070',15],['GeForce RTX 3050',14],['GeForce GTX 1660',13],['Radeon RX Vega 64',15],['Radeon RX 5500 XT',12],
- ['Radeon RX 590',12],['Radeon RX 580',11],['GeForce GTX 1060',11],['Radeon RX 6500 XT',10],['Radeon RX 570',9],
- ['GeForce GTX 1650 Super',11],['GeForce GTX 1650',8],['GeForce GTX 980 Ti',12],['GeForce GTX 980',9.5],['GeForce GTX 970',8.5],
- ['Radeon RX 480',10],['Radeon RX 470',8],['GeForce GTX 960',5.5],['GeForce GTX 1050 Ti',6],['GeForce GTX 1050',4.5],
- ['Radeon RX 560',4.5],['GeForce GTX 750 Ti',3],['GeForce GT 1030',2.5],['Intel Arc A380',8],
- ['Radeon 890M',11],['Radeon 880M',10],['Radeon 780M',8],['Radeon 680M',6.5],['Intel Arc graphics (laptop)',7,'arcgraphics'],
- ['Intel Iris Xe',3.5],['Intel UHD Graphics',2,'uhd'],['Intel HD Graphics',1.5,'hd'],['Radeon Vega 8',3,'vega'],
- ['Integrated graphics',2.5,'integrated'],['Integrated graphics',2.5,'igpu'],['Integrated graphics',2.5,'onboard'],['No graphics card',1,'none']
+/* ---------- parts: [brand prefix, socket or series, description, "name:score|...", laptop/integrated group]
+   CPU score: rough blend of gaming and multi-core, best desktop chip = 100.
+   GPU score: rough relative raster performance, RTX 4090 = 100. ---------- */
+const CPU_DATA=[
+ ['AMD','AM5','Ryzen 7000, 8000 and 9000','Ryzen 9 9950X3D:100|Ryzen 7 9800X3D:98|Ryzen 9 9950X:97|Ryzen 9 9900X3D:94|Ryzen 9 7950X3D:93|Ryzen 9 9900X:92|Ryzen 7 7800X3D:91|Ryzen 9 7950X:90|Ryzen 9 7900X3D:87|Ryzen 7 9700X:86|Ryzen 9 7900X:86|Ryzen 5 7600X3D:83|Ryzen 9 7900:82|Ryzen 5 9600X:80|Ryzen 7 7700X:80|Ryzen 5 9600:78|Ryzen 7 7700:78|Ryzen 5 7600X:74|Ryzen 5 7600:72|Ryzen 5 7500F:70|Ryzen 7 8700F:70|Ryzen 7 8700G:66|Ryzen 5 7400F:66|Ryzen 5 8600G:60|Ryzen 5 8400F:58|Ryzen 5 8500G:52|Ryzen 3 8300G:42'],
+ ['Intel','LGA1851','Core Ultra 200S','Core Ultra 9 285K:92|Core Ultra 9 285:88|Core Ultra 7 265K:87|Core Ultra 7 265KF:87|Core Ultra 7 265:83|Core Ultra 7 265F:83|Core Ultra 5 245K:78|Core Ultra 5 245KF:78|Core Ultra 5 245:74|Core Ultra 5 235:70|Core Ultra 5 225:64|Core Ultra 5 225F:64'],
+ ['Intel','LGA1700','12th, 13th and 14th gen Core','Core i9-14900KS:92|Core i9-14900K:91|Core i9-14900KF:91|Core i9-13900KS:91|Core i9-13900K:89|Core i9-13900KF:89|Core i7-14700K:87|Core i7-14700KF:87|Core i9-14900F:86|Core i9-14900:85|Core i9-13900F:84|Core i9-13900:83|Core i7-13700K:83|Core i7-13700KF:83|Core i9-12900KS:82|Core i7-14700F:82|Core i7-14700:81|Core i9-12900K:80|Core i9-12900KF:80|Core i5-14600K:79|Core i5-14600KF:79|Core i7-13700F:78|Core i5-13600K:78|Core i5-13600KF:78|Core i7-13700:77|Core i9-12900F:76|Core i7-12700K:76|Core i7-12700KF:76|Core i9-12900:75|Core i5-14600:72|Core i7-12700F:72|Core i7-12700:71|Core i5-14500:70|Core i5-13600:70|Core i5-12600K:70|Core i5-12600KF:70|Core i5-13500:68|Core i5-14400:66|Core i5-14400F:66|Core i5-13400:64|Core i5-13400F:64|Core i5-12600:64|Core i5-12500:62|Core i5-12400:60|Core i5-12400F:60|Core i3-14100:52|Core i3-14100F:52|Core i3-13100:50|Core i3-13100F:50|Core i3-12300:50|Core i3-12100:49|Core i3-12100F:49|Pentium Gold G7400:30|Celeron G6900:20'],
+ ['AMD','sTR5','Threadripper 7000 and 9000, workstation','Threadripper PRO 9995WX:94|Threadripper 9980X:93|Threadripper 9970X:92|Threadripper 9960X:90|Threadripper PRO 7995WX:89|Threadripper 7980X:89|Threadripper 7970X:88|Threadripper 7960X:86'],
+ ['AMD','AM4','Ryzen 1000 to 5000','Ryzen 7 5800X3D:82|Ryzen 9 5950X:80|Ryzen 9 5900XT:78|Ryzen 9 5900X:77|Ryzen 7 5700X3D:77|Ryzen 9 5900:75|Ryzen 5 5600X3D:74|Ryzen 7 5800XT:72|Ryzen 7 5800X:72|Ryzen 5 5500X3D:70|Ryzen 7 5800:70|Ryzen 7 5700X:69|Ryzen 5 5600XT:66|Ryzen 9 3950X:64|Ryzen 5 5600X:64|Ryzen 7 5700:64|Ryzen 5 5600T:63|Ryzen 5 5600:62|Ryzen 9 3900XT:61|Ryzen 9 3900X:60|Ryzen 7 5700G:60|Ryzen 9 3900:58|Ryzen 7 3800XT:56|Ryzen 7 3800X:55|Ryzen 5 5600GT:55|Ryzen 5 5500:55|Ryzen 7 3700X:54|Ryzen 5 5600G:54|Ryzen 5 5500GT:52|Ryzen 5 3600XT:50|Ryzen 5 3600X:49|Ryzen 5 3600:48|Ryzen 3 5300G:46|Ryzen 5 4500:46|Ryzen 5 4600G:44|Ryzen 5 3500X:44|Ryzen 3 3300X:44|Ryzen 7 2700X:42|Ryzen 5 3500:42|Ryzen 7 2700:39|Ryzen 5 2600X:39|Ryzen 3 4100:38|Ryzen 3 3100:38|Ryzen 7 1800X:37|Ryzen 5 2600:37|Ryzen 5 1600 AF:37|Ryzen 7 1700X:35|Ryzen 7 1700:34|Ryzen 5 1600X:33|Ryzen 5 1600:32|Ryzen 5 3400G:32|Ryzen 5 1500X:28|Ryzen 5 2400G:28|Ryzen 3 3200G:26|Ryzen 5 1400:26|Ryzen 3 2200G:22|Ryzen 3 1300X:22|Ryzen 3 1200:20|Athlon 3000G:14|Athlon 300GE:13|Athlon 200GE:12'],
+ ['Intel','LGA1200','10th and 11th gen Core','Core i9-11900K:62|Core i9-11900KF:62|Core i7-11700K:60|Core i7-11700KF:60|Core i9-10900K:58|Core i9-10900KF:58|Core i9-11900:58|Core i9-11900F:58|Core i9-10850K:57|Core i5-11600K:56|Core i5-11600KF:56|Core i7-11700:56|Core i7-11700F:56|Core i7-10700K:55|Core i7-10700KF:55|Core i9-10900:54|Core i9-10900F:54|Core i5-11600:53|Core i5-11500:52|Core i7-10700:52|Core i7-10700F:52|Core i5-11400:50|Core i5-11400F:50|Core i5-10600K:50|Core i5-10600KF:50|Core i5-10600:48|Core i5-10500:47|Core i5-10400:45|Core i5-10400F:45|Core i3-10320:38|Core i3-10300:37|Core i3-10105:36|Core i3-10100:36|Core i3-10100F:36|Pentium Gold G6400:22|Celeron G5905:12'],
+ ['AMD','sTRX4','Threadripper 3000, workstation','Threadripper 3990X:74|Threadripper 3970X:72|Threadripper 3960X:70'],
+ ['Intel','LGA2066','Core X-series, workstation','Core i9-10980XE:70|Core i9-9980XE:64|Core i9-10940X:62|Core i9-7980XE:60|Core i9-10920X:58|Core i9-9960X:58|Core i9-9940X:55|Core i9-10900X:54|Core i9-9920X:52|Core i9-7900X:50|Core i9-9900X:50|Core i9-9820X:47|Core i7-9800X:46|Core i7-7820X:46|Core i7-7800X:40'],
+ ['Intel','LGA1151 v2','8th and 9th gen Core','Core i9-9900KS:54|Core i9-9900K:52|Core i9-9900KF:52|Core i9-9900:49|Core i7-9700K:49|Core i7-9700KF:49|Core i7-8700K:46|Core i7-9700:46|Core i7-9700F:46|Core i7-8700:44|Core i5-9600K:43|Core i5-9600KF:43|Core i5-9600:41|Core i5-8600K:40|Core i5-9500:40|Core i5-9400:39|Core i5-9400F:39|Core i5-8600:38|Core i5-8500:37|Core i5-8400:36|Core i3-9350K:33|Core i3-9100:31|Core i3-9100F:31|Core i3-8350K:31|Core i3-8100:28|Pentium Gold G5400:18|Celeron G4900:10'],
+ ['AMD','TR4','Threadripper 1000 and 2000, workstation','Threadripper 2990WX:50|Threadripper 2970WX:48|Threadripper 2950X:48|Threadripper 1950X:44|Threadripper 2920X:42|Threadripper 1920X:40|Threadripper 1900X:34'],
+ ['Intel','LGA2011-3','Core i7 5th and 6th gen, workstation','Core i7-6950X:44|Core i7-6900K:40|Core i7-5960X:37|Core i7-6850K:36|Core i7-6800K:34|Core i7-5930K:32|Core i7-5820K:31'],
+ ['Intel','LGA1151','6th and 7th gen Core','Core i7-7700K:33|Core i7-7700:31|Core i7-6700K:30|Core i5-7600K:28|Core i7-6700:28|Core i5-7600:27|Core i5-7500:26|Core i5-6600K:25|Core i5-7400:24|Core i5-6600:24|Core i5-6500:23|Core i3-7350K:22|Core i5-6400:21|Core i3-7100:20|Core i3-6100:18|Pentium G4560:17|Celeron G3930:8'],
+ ['Intel','LGA1150','4th and 5th gen Core','Core i7-4790K:30|Core i7-5775C:28|Core i7-4790:27|Core i7-4770K:27|Core i7-4770:26|Core i5-4690K:24|Core i5-4690:23|Core i5-4670K:23|Core i5-4590:22|Core i5-4570:21|Core i5-4460:20|Core i5-4440:19|Core i5-4430:19|Core i3-4170:15|Core i3-4160:15|Core i3-4150:14|Core i3-4130:13|Pentium G3258:11|Celeron G1840:7'],
+ ['Intel','LGA1155','2nd and 3rd gen Core','Core i7-3770K:22|Core i7-3770:21|Core i7-2700K:21|Core i7-2600K:20|Core i7-2600:19|Core i5-3570K:19|Core i5-3570:18|Core i5-3470:17|Core i5-2500K:17|Core i5-3450:17|Core i5-2500:16|Core i5-2400:15|Core i5-3330:15|Core i5-2320:14|Core i5-2310:13|Core i3-3220:11|Core i3-2120:10|Core i3-2100:9|Pentium G2020:7|Celeron G1610:5'],
+ ['AMD','AM3+','FX series','FX-9590:16|FX-9370:15|FX-8370:14|FX-8350:14|FX-8320:13|FX-8300:12|FX-6350:11|FX-6300:10|FX-4300:7'],
+ ['Intel','Intel laptop','Soldered, no socket','Core Ultra 9 285HX:82|Core Ultra 9 275HX:80|Core i9-14900HX:78|Core i9-13980HX:77|Core i9-13900HX:75|Core Ultra 7 255HX:74|Core i7-14700HX:72|Core i7-14650HX:70|Core i7-13700HX:68|Core i5-14500HX:64|Core Ultra 9 185H:60|Core i9-12900H:57|Core i7-13700H:56|Core i5-13450HX:56|Core Ultra 7 155H:55|Core i7-12700H:54|Core Ultra 7 258V:54|Core Ultra 5 125H:50|Core i5-13500H:50|Core i5-12500H:48|Core i7-11800H:44|Core i7-1360P:44|Core i5-12450H:42|Core i5-11400H:40|Core i5-1340P:40|Core i7-1355U:37|Core i5-1335U:36|Core i7-1255U:36|Core i5-1235U:34|Core i7-10750H:34|Core i7-1165G7:32|Core i7-9750H:32|Core i7-8750H:29|Core i5-1135G7:28|Core i5-10300H:28|Core i5-9300H:26|Core i7-10510U:20|Core i5-8250U:18|N200:15|N100:14|Core i5-7200U:12|Celeron N4500:6|Celeron N4020:5',1],
+ ['AMD','AMD laptop','Soldered, no socket','Ryzen 9 9955HX3D:88|Ryzen 9 9955HX:85|Ryzen 9 7945HX3D:84|Ryzen 9 7945HX:80|Ryzen AI Max+ 395:78|Ryzen AI Max 390:72|Ryzen 7 7745HX:70|Ryzen AI 9 HX 370:66|Ryzen AI 9 365:62|Ryzen 9 8945HS:60|Ryzen 7 8845HS:58|Ryzen 9 7940HS:58|Ryzen 7 7840HS:56|Ryzen 5 8645HS:51|Ryzen 5 7640HS:50|Ryzen 7 7735HS:50|Ryzen 9 6900HX:50|Ryzen 7 6800H:48|Ryzen 7 7840U:46|Ryzen 9 5900HX:46|Ryzen 7 5800H:44|Ryzen 5 5600H:38|Ryzen 7 4800H:36|Ryzen 7 7730U:34|Ryzen 5 7530U:34|Ryzen 5 4600H:32|Ryzen 7 5700U:32|Ryzen 5 5500U:30|Ryzen 7 3750H:20|Ryzen 5 3500U:18|Athlon Silver 3050U:6',1]
 ];
-const gnorm=s=>s.toLowerCase()
- .replace(/(\d{4})\s*s\b/g,'$1super')
- .replace(/nvidia|geforce|amd|radeon|intel|graphics|laptop|mobile|notebook|max-?q|gpu|\bcard\b/g,'')
- .replace(/[^a-z0-9]/g,'')
- .replace(/^(rtx|gtx|gt|rx|arc)(?=\d|[ab]\d)/,'');
-const GK=GPUS.map(([n,v,key])=>({n,v,key:key||gnorm(n)}));
-function gpu(raw){
- const t=raw.trim(); if(!t) return {v:40,known:false,label:'',empty:true};
- let k=gnorm(t);
- if(!k&&/radeon|graphics/i.test(t)) k='integrated';
- let best=null;
- for(const g of GK) if(g.key&&k.includes(g.key)&&(!best||g.key.length>best.key.length)) best=g;
- if(!best) return {v:40,known:false,label:t};
- let v=best.v; const mob=/laptop|mobile|notebook|max-?q/i.test(t)&&best.v>9;
- if(mob) v*=.72;
- return {v,known:true,label:best.n+(mob?' (laptop)':'')};
+const GPU_DATA=[
+ ['NVIDIA GeForce','RTX 50 series','Blackwell, 2025','RTX 5090:130|RTX 5080:82|RTX 5070 Ti:70|RTX 5070:58|RTX 5060 Ti 16GB:42|RTX 5060 Ti 8GB:41|RTX 5060:35|RTX 5050:26'],
+ ['NVIDIA GeForce','RTX 40 series','Ada Lovelace, 2022 to 2024','RTX 4090:100|RTX 4080 Super:77|RTX 4080:75|RTX 4070 Ti Super:66|RTX 4070 Ti:60|RTX 4070 Super:55|RTX 4070:48|RTX 4060 Ti 16GB:37|RTX 4060 Ti 8GB:36|RTX 4060:29'],
+ ['AMD Radeon','RX 7000 series','RDNA 3, 2022 to 2024','RX 7900 XTX:77|RX 7900 XT:66|RX 7900 GRE:55|RX 7800 XT:50|RX 7700 XT:42|RX 7600 XT:27|RX 7600:26'],
+ ['AMD Radeon','RX 9000 series','RDNA 4, 2025','RX 9070 XT:70|RX 9070:62|RX 9070 GRE:55|RX 9060 XT 16GB:42|RX 9060 XT 8GB:40'],
+ ['NVIDIA GeForce','RTX 30 series','Ampere, 2020 to 2022','RTX 3090 Ti:62|RTX 3090:57|RTX 3080 Ti:54|RTX 3080 12GB:52|RTX 3080:50|RTX 3070 Ti:40|RTX 3070:38|RTX 3060 Ti:32|RTX 3060 12GB:24|RTX 3060 8GB:21|RTX 3050 8GB:14|RTX 3050 6GB:11'],
+ ['AMD Radeon','RX 6000 series','RDNA 2, 2020 to 2022','RX 6950 XT:52|RX 6900 XT:49|RX 6800 XT:46|RX 6800:40|RX 6750 XT:34|RX 6750 GRE:33|RX 6700 XT:32|RX 6700:28|RX 6650 XT:26|RX 6600 XT:24|RX 6600:21|RX 6500 XT:10|RX 6400:7'],
+ ['NVIDIA GeForce','RTX 20 and GTX 16 series','Turing, 2018 to 2020','RTX 2080 Ti:37|RTX 2080 Super:30|RTX 2080:28|RTX 2070 Super:25|RTX 2070:22|RTX 2060 Super:20|RTX 2060 12GB:19|RTX 2060:18|GTX 1660 Ti:15|GTX 1660 Super:15|GTX 1660:13|GTX 1650 Super:11|GTX 1650 GDDR6:8.5|GTX 1650:8|GTX 1630:4.5'],
+ ['Intel','Intel Arc','Alchemist and Battlemage','Arc B580:31|Arc B570:27|Arc A770 16GB:26|Arc A770 8GB:25|Arc A750:24|Arc A580:21|Arc A380:8|Arc A310:5'],
+ ['NVIDIA GeForce','GTX 10 series','Pascal, 2016 to 2018','GTX 1080 Ti:23|GTX 1080:18|GTX 1070 Ti:16|GTX 1070:15|GTX 1060 6GB:11|GTX 1060 3GB:10|GTX 1050 Ti:6|GTX 1050:4.5|GT 1030:2.5'],
+ ['AMD Radeon','RX 5000 series and Radeon VII','RDNA and Vega, 2019','RX 5700 XT:21|Radeon VII:20|RX 5700:19|RX 5600 XT:17|RX 5500 XT 8GB:12|RX 5500 XT 4GB:11'],
+ ['AMD Radeon','RX Vega, 500 and 400','Polaris and Vega, 2016 to 2018','RX Vega 64:15|RX Vega 56:13.5|RX 590:12|RX 580 8GB:11|RX 580 4GB:10.5|RX 480:10|RX 570:9|RX 470:8|RX 560:4.5|RX 460:4|RX 550:3'],
+ ['NVIDIA GeForce','GTX 900 and 700 series','Maxwell and Kepler, 2013 to 2015','GTX 980 Ti:12|GTX 980:9.5|GTX 970:8.5|GTX 780 Ti:7|GTX 780:6|GTX 960:5.5|GTX 770:5|GTX 950:4.5|GTX 760:4|GTX 750 Ti:3|GTX 750:2.6|GT 730:1'],
+ ['AMD Radeon','R9 and R7 series','GCN, 2013 to 2015','R9 Fury X:11|R9 Fury:10|R9 390X:9|R9 390:8.5|R9 290X:8|R9 290:7.5|R9 380X:6.5|R9 380:6|R9 280X:6|R7 370:4.5|R7 260X:3'],
+ ['NVIDIA GeForce','NVIDIA laptop','In gaming laptops','RTX 5090 Laptop:70|RTX 5080 Laptop:60|RTX 4090 Laptop:58|RTX 4080 Laptop:50|RTX 5070 Ti Laptop:47|RTX 3080 Ti Laptop:40|RTX 5070 Laptop:36|RTX 3080 Laptop:34|RTX 4070 Laptop:33|RTX 3070 Ti Laptop:32|RTX 5060 Laptop:30|RTX 3070 Laptop:29|RTX 4060 Laptop:28|RTX 4050 Laptop:22|RTX 3060 Laptop:22|RTX 2080 Super Laptop:20|RTX 2070 Laptop:16|RTX 2060 Laptop:14|GTX 1660 Ti Laptop:11|RTX 3050 Ti Laptop:11|RTX 3050 Laptop:10|GTX 1650 Laptop:6.5|MX550:3.5|MX450:3',1],
+ ['AMD Radeon','AMD laptop','In gaming laptops','RX 6850M XT:34|RX 6800M:30|RX 6700M:25|RX 7600M XT:24|RX 7600S:20|RX 6600M:20|RX 6500M:9',1],
+ ['','Integrated graphics','Built into the processor, no graphics card','AMD Radeon 8060S:34|AMD Radeon 890M:11|AMD Radeon 880M:10|Intel Arc 140V:9|AMD Radeon 780M:8|Intel Arc (Core Ultra laptop):7|AMD Radeon 760M:6.5|AMD Radeon 680M:6.5|AMD Radeon Graphics (Ryzen 5000G):4|Intel Iris Xe:3.5|AMD Radeon Vega 11:3.5|AMD Radeon Vega 8:3|Intel UHD 770:2.5|Intel UHD 630:2|AMD Radeon Graphics (Ryzen 7000 and 9000):1.5|Intel HD 4600:1.2|Intel HD 3000:0.5',1]
+];
+function build(data){
+ const groups=data.map(([pre,s,d,str,end])=>{
+  const g={s,d,end:!!end};
+  const last=pre.split(' ').pop();
+  g.items=str.split('|').map(x=>{
+   const i=x.lastIndexOf(':'), name=x.slice(0,i), v=+x.slice(i+1);
+   const full=!pre?name:name.includes(last)?pre.split(' ')[0]+' '+name:pre+' '+name;
+   return {name,full,v,grp:g,hay:(full+' '+s+' '+d).toLowerCase().replace(/-/g,' ')};
+  }).sort((a,b)=>b.v-a.v);
+  g.max=g.items[0].v;
+  return g;
+ });
+ const desk=groups.filter(g=>!g.end).sort((a,b)=>b.max-a.max);
+ return [...desk,...groups.filter(g=>g.end)];
 }
+const CPUS=build(CPU_DATA), GPUS=build(GPU_DATA);
+const find=(groups,name)=>{
+ if(typeof name!=='string') return null;
+ const n=name.toLowerCase();
+ for(const g of groups) for(const it of g.items) if(it.full.toLowerCase()===n) return it;
+ for(const g of groups) for(const it of g.items) if(it.full.toLowerCase().endsWith(' '+n)) return it;
+ return null;
+};
 
-/* ---------- CPUs: parsed from the model number ---------- */
-const IGEN={2:20,3:22,4:26,5:27,6:31,7:33,8:39,9:43,10:47,11:51,12:66,13:76,14:79};
-const ITIER={3:.68,5:.86,7:1,9:1.1};
-const ASER={1:28,2:32,3:46,4:50,5:64,6:62,7:80,8:72,9:92};
-const ATIER={3:.72,5:.86,7:1,9:1.08};
-function cpu(raw){
- const t=raw.trim(); if(!t) return {v:50,known:false,label:'',empty:true};
- const s=t.toLowerCase().replace(/[™®()]/g,' ').replace(/\s+/g,' ');
- let m,v=null,label='';
- if(m=s.match(/ultra\s*([579])\s*-?\s*(\d)(\d{2})\s*([a-z]*)/)){
-  const tier=+m[1],ser=+m[2],suf=m[4],base={9:92,7:86,5:76}[tier];
-  const desk=ser>=2&&/^(k|kf|f|t)?$/.test(suf);
-  v=ser>=2?base*(desk?1:.78):base*.7;
-  label=`Intel Core Ultra ${tier} ${m[2]}${m[3]}${suf.toUpperCase()}`+(desk?'':' (laptop)');
- } else if(m=s.match(/\bi([3579])\s*-?\s*(\d{4,5})\s*([a-z]*\d?)/)){
-  const tier=+m[1],num=m[2],suf=m[3];
-  const gen=num.length===5||num[0]==='1'?+num.slice(0,2):+num[0];
-  const lap=num.length===4&&num[0]==='1'||/^(u|h|hq|hk|hx|g\d|p|y|m)/.test(suf);
-  v=(IGEN[gen]??30)*ITIER[tier];
-  if(/^k/.test(suf)) v*=1.03; else if(suf==='t') v*=.9;
-  else if(/^hx/.test(suf)) v*=.95; else if(/^h/.test(suf)) v*=.85; else if(lap) v*=.65;
-  label=`Intel Core i${tier}, ${gen}${['th','st','nd','rd'][gen%10>3||[11,12,13].includes(gen)?0:gen%10]} gen`+(lap?' (laptop)':'');
- } else if(m=s.match(/ryzen\s*ai\s*(max\+?)?/)){
-  v=m[1]?80:68; label='AMD Ryzen AI'+(m[1]?' Max':'')+' (laptop)';
- } else if(m=s.match(/ryzen\s*([3579])\s*(?:pro\s*)?(\d)(\d{3})\s*([a-z0-9]*)/)){
-  const tier=+m[1],ser=+m[2],suf=m[4];
-  v=(ASER[ser]??50)*ATIER[tier]; let lap=false;
-  if(/x3d/.test(suf)) v+=12;
-  else if(/^u/.test(suf)){v*=.7;lap=true}
-  else if(/^hx/.test(suf)){v*=.95;lap=true}
-  else if(/^h/.test(suf)){v*=.85;lap=true}
-  else if(/^g/.test(suf)) v*=.92;
-  label=`AMD Ryzen ${tier} ${m[2]}${m[3]}${suf.toUpperCase()}`+(lap?' (laptop)':'');
- } else if(/threadripper/.test(s)){v=88;label='AMD Threadripper'}
- else if(/xeon/.test(s)){v=48;label='Intel Xeon'}
- else if(/\bepyc\b/.test(s)){v=60;label='AMD EPYC'}
- else if(m=s.match(/\bm([1-5])\b\s*(pro|max|ultra)?/)){v={1:50,2:58,3:66,4:76,5:84}[m[1]]+(m[2]?8:0);label='Apple M'+m[1]+(m[2]?' '+m[2][0].toUpperCase()+m[2].slice(1):'')}
- else if(/celeron|atom|athlon|sempron/.test(s)){v=12;label='Entry-level chip'}
- else if(/pentium/.test(s)){v=18;label='Intel Pentium'}
- else if(/\bfx\b/.test(s)){v=16;label='AMD FX'}
- else if(/core\s*2|phenom|core\s*duo/.test(s)){v=8;label='2000s-era chip'}
- if(v==null) return {v:50,known:false,label:t};
- return {v:Math.min(100,v),known:true,label};
+/* ---------- dropdown ---------- */
+const pickers=[];
+function makePicker(id,groups,onPick){
+ const root=$(id+'Pick'), btn=$(id+'Btn'), pop=root.querySelector('.pop'), q=$(id+'Q'), ul=$(id+'List');
+ const max=Math.max(...groups.map(g=>g.max));
+ let vis=[],act=0,val=null;
+ const p={get val(){return val},set(it){val=it;btn.querySelector('.pv').textContent=it.full;btn.querySelector('.pg').textContent=it.grp.s+' · '+it.grp.d},close};
+ function draw(){
+  const terms=q.value.toLowerCase().replace(/-/g,' ').split(/\s+/).filter(Boolean);
+  vis=[];let h='';
+  for(const g of groups){
+   const its=terms.length?g.items.filter(it=>terms.every(t=>it.hay.includes(t))):g.items;
+   if(!its.length) continue;
+   h+=`<li class="gh" role="presentation"><b>${esc(g.s)}</b><small>${esc(g.d)}</small></li>`;
+   for(const it of its){
+    const i=vis.push(it)-1;
+    h+=`<li class="opt" role="option" id="${id}-o${i}" data-i="${i}" aria-selected="${it===val}"><span>${esc(it.name)}</span><i style="--w:${Math.max(3,it.v/max*100).toFixed(1)}%"></i></li>`;
+   }
+  }
+  ul.innerHTML=h||'<li class="none">Nothing matches that. Try just the model number.</li>';
+  const lastTerm=terms[terms.length-1];
+  act=terms.length?Math.max(0,vis.findIndex(it=>it.name.toLowerCase().replace(/-/g,' ').split(' ').pop()===lastTerm)):Math.max(0,vis.indexOf(val));
+  mark(true);
+ }
+ function mark(center){
+  ul.querySelector('.act')?.classList.remove('act');
+  const el=ul.querySelector(`[data-i="${act}"]`);
+  if(!el){q.removeAttribute('aria-activedescendant');return}
+  el.classList.add('act');q.setAttribute('aria-activedescendant',el.id);
+  const head=ul.querySelector('.gh')?.offsetHeight||36;
+  if(center) ul.scrollTop=el.offsetTop-ul.clientHeight/2+el.offsetHeight/2;
+  else if(el.offsetTop-head<ul.scrollTop) ul.scrollTop=el.offsetTop-head;
+  else if(el.offsetTop+el.offsetHeight>ul.scrollTop+ul.clientHeight) ul.scrollTop=el.offsetTop+el.offsetHeight-ul.clientHeight;
+ }
+ function open(){
+  pickers.forEach(o=>o!==p&&o.close());
+  pop.hidden=false;btn.setAttribute('aria-expanded','true');
+  q.value='';draw();q.focus({preventScroll:true});
+ }
+ function close(focus){
+  if(pop.hidden) return;
+  pop.hidden=true;btn.setAttribute('aria-expanded','false');
+  if(focus) btn.focus();
+ }
+ function choose(it){ if(!it) return; const changed=it!==val; p.set(it); close(true); if(changed) onPick(); }
+ btn.addEventListener('click',()=>pop.hidden?open():close(true));
+ btn.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open()}});
+ q.addEventListener('input',draw);
+ q.addEventListener('keydown',e=>{
+  const n=vis.length;
+  if(e.key==='ArrowDown'){e.preventDefault();act=Math.min(n-1,act+1);mark()}
+  else if(e.key==='ArrowUp'){e.preventDefault();act=Math.max(0,act-1);mark()}
+  else if(e.key==='PageDown'){e.preventDefault();act=Math.min(n-1,act+8);mark()}
+  else if(e.key==='PageUp'){e.preventDefault();act=Math.max(0,act-8);mark()}
+  else if(e.key==='Enter'){e.preventDefault();choose(vis[act])}
+  else if(e.key==='Escape'){e.preventDefault();close(true)}
+  else if(e.key==='Tab') close(false);
+ });
+ ul.addEventListener('mousedown',e=>e.preventDefault());
+ ul.addEventListener('click',e=>{const li=e.target.closest('.opt');if(li) choose(vis[+li.dataset.i])});
+ ul.addEventListener('mousemove',e=>{const li=e.target.closest('.opt');if(li&&+li.dataset.i!==act){act=+li.dataset.i;ul.querySelector('.act')?.classList.remove('act');li.classList.add('act')}});
+ document.addEventListener('pointerdown',e=>{if(!root.contains(e.target)) close(false)});
+ pickers.push(p);
+ return p;
 }
-
-const CPU_SUGGEST=['AMD Ryzen 7 9800X3D','AMD Ryzen 9 9950X3D','AMD Ryzen 9 9950X','AMD Ryzen 5 9600X','AMD Ryzen 7 7800X3D','AMD Ryzen 9 7950X','AMD Ryzen 7 7700X','AMD Ryzen 5 7600X','AMD Ryzen 7 5800X3D','AMD Ryzen 7 5700X','AMD Ryzen 5 5600X','AMD Ryzen 5 5600','AMD Ryzen 5 3600','AMD Ryzen 5 2600','AMD Ryzen 5 1600','Intel Core Ultra 9 285K','Intel Core Ultra 7 265K','Intel Core Ultra 5 245K','Intel Core i9-14900K','Intel Core i7-14700K','Intel Core i5-14600K','Intel Core i9-13900K','Intel Core i5-13400F','Intel Core i7-12700K','Intel Core i5-12400F','Intel Core i3-12100F','Intel Core i9-10900K','Intel Core i5-10400F','Intel Core i3-10100','Intel Core i7-9700K','Intel Core i5-9400F','Intel Core i7-8700K','Intel Core i7-4790K','Intel Core i5-3570K','Intel Core i5-2500K','Intel Core i7-13700H','Intel Core i5-1135G7','AMD Ryzen 7 7840HS','AMD Threadripper 7970X','Intel Celeron N4020'];
-$('cpuList').innerHTML=CPU_SUGGEST.map(n=>`<option value="${esc(n)}">`).join('');
-$('gpuList').innerHTML=[...new Set(GPUS.map(g=>g[0]))].map(n=>`<option value="${esc(n)}">`).join('');
 
 /* ---------- RAM and drive ---------- */
 const RAMS=[[4,8],[8,35],[16,70],[32,92],[64,100],[128,100]];
@@ -326,35 +393,34 @@ $('ram').insertAdjacentHTML('beforeend',RAMS.map(([g])=>`<label><input type="rad
 $('disk').insertAdjacentHTML('beforeend',DISKS.map(([k,n])=>`<label><input type="radio" name="disk" value="${k}" id="disk-${k}"><span>${n}</span></label>`).join(''));
 
 const PRESETS=[
- ['Office box',{cpu:'Intel Core i3-10100',gpu:'Intel UHD Graphics',ram:8,disk:'hdd'}],
- ['Budget gamer',{cpu:'AMD Ryzen 5 5600',gpu:'GeForce RTX 3060',ram:16,disk:'sata'}],
- ['Sweet spot',{cpu:'AMD Ryzen 7 7800X3D',gpu:'GeForce RTX 4070 Super',ram:32,disk:'nvme4'}],
- ['Dream rig',{cpu:'AMD Ryzen 7 9800X3D',gpu:'GeForce RTX 5090',ram:64,disk:'nvme4'}],
- ['Lopsided',{cpu:'Intel Core i7-4790K',gpu:'GeForce RTX 4090',ram:16,disk:'sata'}],
- ['Render box',{cpu:'AMD Threadripper 7970X',gpu:'GeForce GT 1030',ram:128,disk:'nvme4'}]
+ ['Office box',{cpu:'Intel Core i3-10100',gpu:'Intel UHD 630',ram:8,disk:'hdd'}],
+ ['Budget gamer',{cpu:'AMD Ryzen 5 5600',gpu:'NVIDIA GeForce RTX 3060 12GB',ram:16,disk:'sata'}],
+ ['Sweet spot',{cpu:'AMD Ryzen 7 7800X3D',gpu:'NVIDIA GeForce RTX 4070 Super',ram:32,disk:'nvme4'}],
+ ['Dream rig',{cpu:'AMD Ryzen 7 9800X3D',gpu:'NVIDIA GeForce RTX 5090',ram:64,disk:'nvme4'}],
+ ['Lopsided',{cpu:'Intel Core i7-4790K',gpu:'NVIDIA GeForce RTX 4090',ram:16,disk:'sata'}],
+ ['Render box',{cpu:'AMD Threadripper 7970X',gpu:'NVIDIA GeForce GT 1030',ram:128,disk:'nvme4'}]
 ];
 $('presets').insertAdjacentHTML('beforeend',PRESETS.map(([n],i)=>`<button type="button" data-p="${i}">${n}</button>`).join(''));
 
 /* ---------- state ---------- */
 let sample=true, peek=null, last=null;
+const markDirty=()=>{$('dirty').hidden=false;$('go').classList.add('due')};
+const cpuP=makePicker('cpu',CPUS,markDirty), gpuP=makePicker('gpu',GPUS,markDirty);
+
 function setForm(b){
- $('cpu').value=b.cpu; $('gpu').value=b.gpu;
- const r=$('ram'+b.ram); if(r) r.checked=true;
- const d=$('disk-'+b.disk); if(d) d.checked=true;
+ cpuP.set(find(CPUS,b.cpu)||find(CPUS,PRESETS[2][1].cpu));
+ gpuP.set(find(GPUS,b.gpu)||find(GPUS,PRESETS[2][1].gpu));
+ const r=$('ram'+b.ram)||$('ram32'); r.checked=true;
+ const d=$('disk-'+b.disk)||$('disk-nvme4'); d.checked=true;
 }
 function readForm(){
- return {cpu:$('cpu').value,gpu:$('gpu').value,
+ return {cpu:cpuP.val,gpu:gpuP.val,
   ram:+(document.querySelector('input[name=ram]:checked')?.value||16),
   disk:document.querySelector('input[name=disk]:checked')?.value||'sata'};
 }
-function hint(id,r,kind){
- const h=$(id); h.classList.toggle('bad',!r.known&&!r.empty);
- h.textContent=r.empty?'':r.known?'Read as '+r.label:`Not sure what that is, counted it as a mid-range ${kind}.`;
-}
 
 function rate(b){
- const G=gpu(b.gpu),C=cpu(b.cpu);
- const g=Math.min(100,G.v/1.3),c=C.v;
+ const g=Math.min(100,b.gpu.v/1.3),c=Math.min(100,b.cpu.v);
  const r=(RAMS.find(x=>x[0]===b.ram)||RAMS[2])[1];
  const D=DISKS.find(x=>x[0]===b.disk)||DISKS[1], d=D[2];
  const total=Math.round(.5*g+.28*c+.1*r+.12*d);
@@ -363,13 +429,13 @@ function rate(b){
  if(g>=40&&g-c>=25) sp='hellcat';
  else if(c>=65&&g<12&&b.ram>=32) sp='sprinter';
  else if(b.ram>=128&&total>=70&&total<94) sp='phantom';
- return {G,C,g,c,r,d,D,total,ti,sp,b};
+ return {g,c,r,d,D,total,ti,sp,b};
 }
 
-function render(){
- const b=readForm(), R=rate(b); last=R;
- hint('cpuHint',R.C,'processor'); hint('gpuHint',R.G,'graphics card');
- const car=peek?byKey(peek):R.sp?SPECIAL[R.sp]:CARS[R.ti];
+function show(){
+ const R=last, b=R.b;
+ const mine=R.sp?SPECIAL[R.sp]:CARS[R.ti];
+ const car=peek?byKey(peek):mine;
  const pic=$('pic');
  if(!pic.src.endsWith('cars/'+car.k+'.jpg')) pic.src='cars/'+car.k+'.jpg';
  pic.alt=car.name;
@@ -379,14 +445,14 @@ function render(){
  $('score').textContent=R.total;
  const cr=CREDITS[car.k];
  $('credit').innerHTML=`Photo: ${esc(cr[0])}, ${esc(cr[1])}, <a href="${src(car.k)}" target="_blank" rel="noopener">Wikimedia Commons</a>`;
- $('special').textContent=peek?`Your rig is still a ${(R.sp?SPECIAL[R.sp]:CARS[R.ti]).name}. Tap it in the lineup to go back.`
+ $('special').textContent=peek?`Your rig is still a ${mine.name}. Tap it in the lineup to go back.`
   :R.sp?`Special pick. By score alone you'd be in a ${CARS[R.ti].name}, but your build's shape earned this one.`:'';
  $('sample').hidden=!sample;
 
  const hp=Math.round(70+R.g*14.3), shift=Math.round(900-R.c*8.5), boot=b.ram*14;
  const rows=[
-  ['Engine','Graphics card',R.G.empty?'Not entered':R.G.known?R.G.label:R.G.label+' (guessed)',R.g,hp.toLocaleString(),'horsepower'],
-  ['Gearbox','Processor',R.C.empty?'Not entered':R.C.known?R.C.label:R.C.label+' (guessed)',R.c,shift+' ms','per gear change'],
+  ['Engine','Graphics card',b.gpu.full,R.g,hp.toLocaleString(),'horsepower'],
+  ['Gearbox','Processor',b.cpu.full,R.c,shift+' ms','per gear change'],
   ['Launch','Main drive',R.D[1],R.d,R.D[3],'0 to 100 km/h'],
   ['Boot space','Memory',b.ram+' GB RAM',R.r,boot.toLocaleString()+' L','of luggage']
  ];
@@ -402,42 +468,39 @@ function render(){
  if(R.sp==='sprinter') notes.push(['Built for cargo','Lots of cores and memory, almost no graphics muscle. Brilliant for work, sad for games.']);
  if(b.disk==='hdd') notes.push(['Parking brake is on','A hard drive as the main drive makes boot-ups and load screens crawl. Any SSD is the cheapest big upgrade there is.']);
  if(b.ram<=8) notes.push(['Tiny boot',`${b.ram} GB fills up with a browser and one game. 16 GB is the floor now, 32 GB is comfortable.`]);
- if(R.G.v<=3.5&&!R.G.empty) notes.push(['No real engine','Built-in graphics are fine for video and office work. Modern games will struggle even on low settings.']);
- if(!R.C.known&&!R.C.empty||!R.G.known&&!R.G.empty) notes.push(['Some guesswork','One part wasn\'t in the list, so it was scored as mid-range. Try the full model name, like "RTX 3060 Ti" or "i5-12400F".']);
+ if(b.gpu.v<=4.5) notes.push(['No real engine','This graphics chip is fine for video and office work. Modern games will struggle even on low settings.']);
  if(R.total>=94) notes.push(['Nothing left to upgrade','Every part is near the top. The only thing slower than this rig is the queue to buy it.']);
  if(!notes.length) notes.push(['Well balanced','No part is badly holding another back. The next car up comes from a stronger graphics card.']);
  $('notes').innerHTML=notes.map(([h,p])=>`<li><b>${esc(h)}</b>${esc(p)}</li>`).join('');
 
- const youKey=R.sp?null:CARS[R.ti].k;
- const list=[...CARS,...Object.values(SPECIAL)];
- $('cars').innerHTML=list.map((c,i)=>{
-  const you=c.k===youKey||c.k===R.sp;
+ $('cars').innerHTML=ALL.map((c,i)=>{
   const range=c.min!=null?(i<CARS.length-1?`${c.min}–${CARS[i+1].min-1}`:`${c.min}+`)+' points':{hellcat:'Big GPU, old CPU',sprinter:'Big CPU, no GPU',phantom:'128 GB of RAM, 70+'}[c.k];
-  return `<li class="${you?'you':''}${peek===c.k?' peek':''}"><button type="button" data-k="${c.k}" aria-label="Show ${esc(c.name)}">
+  return `<li class="${c.k===mine.k?'you':''}${peek===c.k?' peek':''}"><button type="button" data-k="${c.k}" aria-label="Show ${esc(c.name)}">
    <img src="cars/${c.k}.jpg" alt="" loading="lazy"><b>${esc(c.name)}</b><span>${range}</span></button></li>`}).join('');
 }
 
-function save(){try{localStorage.setItem('rig-garage',JSON.stringify(readForm()))}catch(e){}}
+function save(){try{const b=readForm();localStorage.setItem('rig-garage',JSON.stringify({cpu:b.cpu.full,gpu:b.gpu.full,ram:b.ram,disk:b.disk}))}catch(e){}}
 
 $('f').addEventListener('submit',e=>{
- e.preventDefault(); sample=false; peek=null; save(); render();
- if(innerWidth<860) $('out').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ e.preventDefault();
+ sample=false; peek=null; last=rate(readForm()); save(); show();
+ $('dirty').hidden=true; $('go').classList.remove('due');
+ if(innerWidth<860) $('out').scrollIntoView({behavior:calm()});
 });
-document.querySelectorAll('#ram input,#disk input').forEach(i=>i.addEventListener('change',()=>{sample=false;peek=null;save();render()}));
-['cpu','gpu'].forEach(id=>$(id).addEventListener('change',()=>{sample=false;peek=null;save();render()}));
+document.querySelectorAll('#ram input,#disk input').forEach(i=>i.addEventListener('change',markDirty));
 $('presets').addEventListener('click',e=>{
  const i=e.target.closest('button')?.dataset.p; if(i==null) return;
- setForm(PRESETS[i][1]); sample=false; peek=null; save(); render();
+ setForm(PRESETS[i][1]); markDirty();
 });
 $('cars').addEventListener('click',e=>{
  const k=e.target.closest('button')?.dataset.k; if(!k) return;
- const mine=last&&(last.sp||CARS[last.ti].k);
- peek=(k===mine||k===peek)?null:k; render();
- $('out').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+ const mine=last.sp||CARS[last.ti].k;
+ peek=(k===mine||k===peek)?null:k; show();
+ $('out').scrollIntoView({block:'nearest',behavior:calm()});
 });
 $('copy').addEventListener('click',async()=>{
  const R=last, car=R.sp?SPECIAL[R.sp]:CARS[R.ti], b=R.b;
- const txt=`My PC is a ${car.name} (${R.total}/100 in Rig garage): ${R.C.label||b.cpu||'some CPU'}, ${R.G.label||b.gpu||'some GPU'}, ${b.ram} GB RAM, ${R.D[1]}.`;
+ const txt=`My PC is a ${car.name} (${R.total}/100 in Rig garage): ${b.cpu.full}, ${b.gpu.full}, ${b.ram} GB RAM, ${R.D[1]}.`;
  const btn=$('copy');
  try{await navigator.clipboard.writeText(txt);btn.textContent='Copied'}catch(e){btn.textContent='Copy blocked here'}
  setTimeout(()=>btn.textContent='Copy result',1800);
@@ -446,8 +509,9 @@ $('copy').addEventListener('click',async()=>{
 $('credits').innerHTML=ALL.map(c=>{const r=CREDITS[c.k];return `<li>${esc(c.name)}: ${esc(r[0])}, ${esc(r[1])}, <a href="${src(c.k)}" target="_blank" rel="noopener">source</a></li>`}).join('');
 
 let saved=null; try{saved=JSON.parse(localStorage.getItem('rig-garage')||'null')}catch(e){}
-if(saved&&typeof saved.cpu==='string'){setForm(saved);sample=false}else setForm(PRESETS[2][1]);
-render();
+if(saved&&find(CPUS,saved.cpu)&&find(GPUS,saved.gpu)){setForm(saved);sample=false}else setForm(PRESETS[2][1]);
+last=rate(readForm());
+show();
 }
 </script>
 </body>
